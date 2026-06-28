@@ -1,0 +1,461 @@
+{
+	"info": {
+		"_postman_id": "sumur-bor-api-collection",
+		"name": "Sumur Bor API",
+		"description": "API Collection untuk aplikasi Sumur Bor — Laravel 11 + Sanctum.\n\nBase URL: {{base_url}}/api\n\nAutentikasi menggunakan Bearer Token (Laravel Sanctum).\nSetelah login/register, token akan otomatis disimpan ke variable {{token}}.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"description": "Endpoint untuk autentikasi pengguna: register, login, logout, dan get profil.",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Token saved:', jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"username\": \"johndoe\",\n    \"email\": \"johndoe@example.com\",\n    \"no_hp\": \"081234567890\",\n    \"alamat\": \"Jl. Contoh No. 123, Jakarta\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						},
+						"description": "Mendaftarkan pengguna baru sebagai pelanggan.\n\n**Validasi:**\n- `name`: wajib, string, maks 255 karakter\n- `username`: wajib, string, maks 100 karakter, unik\n- `email`: wajib, email valid, maks 255 karakter, unik\n- `no_hp`: wajib, string, maks 30 karakter\n- `alamat`: wajib, string\n- `password`: wajib, minimal 8 karakter, harus dikonfirmasi\n- `password_confirmation`: wajib, harus sama dengan password\n\n**Response 201:**\n```json\n{\n    \"message\": \"Registrasi berhasil.\",\n    \"user\": { ... },\n    \"token\": \"1|abc123...\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Token saved:', jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"login\": \"johndoe@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						},
+						"description": "Login menggunakan email atau username.\n\n**Validasi:**\n- `login`: wajib, string (bisa email atau username)\n- `password`: wajib, string\n\n**Response 200:**\n```json\n{\n    \"message\": \"Login berhasil.\",\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"John Doe\",\n        \"username\": \"johndoe\",\n        \"email\": \"johndoe@example.com\",\n        \"no_hp\": \"081234567890\",\n        \"alamat\": \"Jl. Contoh No. 123\",\n        \"role\": \"pelanggan\",\n        ...\n    },\n    \"token\": \"2|xyz789...\"\n}\n```\n\n**Response 422 (Gagal):**\n```json\n{\n    \"message\": \"The given data was invalid.\",\n    \"errors\": {\n        \"login\": [\"Username/email atau password salah.\"]\n    }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "logout"]
+						},
+						"description": "Logout user dan menghapus token akses saat ini.\n\n**Auth:** Bearer Token (wajib)\n\n**Response 200:**\n```json\n{\n    \"message\": \"Logout berhasil.\"\n}\n```\n\n**Response 401 (Unauthorized):**\n```json\n{\n    \"message\": \"Unauthenticated.\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Profil (Me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "me"]
+						},
+						"description": "Mengambil data profil user yang sedang login.\n\n**Auth:** Bearer Token (wajib)\n\n**Response 200:**\n```json\n{\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"John Doe\",\n        \"username\": \"johndoe\",\n        \"email\": \"johndoe@example.com\",\n        \"no_hp\": \"081234567890\",\n        \"alamat\": \"Jl. Contoh No. 123\",\n        \"role\": \"pelanggan\",\n        \"created_at\": \"2026-05-20T10:00:00.000000Z\",\n        \"updated_at\": \"2026-05-20T10:00:00.000000Z\"\n    }\n}\n```"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Layanan",
+			"description": "Endpoint untuk manajemen layanan sumur bor.\n\n- GET (index & show): Publik, tanpa autentikasi\n- POST, PUT, DELETE: Khusus admin (Bearer Token + role admin)",
+			"item": [
+				{
+					"name": "List Layanan (Publik)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/layanan?page=1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "layanan"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Nomor halaman (pagination, 12 item per halaman)"
+								}
+							]
+						},
+						"description": "Menampilkan daftar semua layanan (publik, tanpa login).\n\nMenggunakan pagination Laravel (12 item per halaman).\n\n**Response 200:**\n```json\n{\n    \"current_page\": 1,\n    \"data\": [\n        {\n            \"id\": 1,\n            \"nama_layanan\": \"Pengeboran Sumur Dalam\",\n            \"harga_layanan\": \"5000000.00\",\n            \"deskripsi\": \"Jasa pengeboran sumur...\",\n            \"gambar\": \"layanan/abc123.jpg\",\n            \"gambar_url\": \"http://localhost:8000/storage/layanan/abc123.jpg\",\n            \"created_at\": \"...\",\n            \"updated_at\": \"...\"\n        }\n    ],\n    \"first_page_url\": \"...\",\n    \"last_page\": 2,\n    \"per_page\": 12,\n    \"total\": 15,\n    ...\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Layanan (Publik)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/layanan/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "layanan", "1"]
+						},
+						"description": "Menampilkan detail satu layanan berdasarkan ID (publik, tanpa login).\n\n**Path Parameter:**\n- `{layanan}` — ID layanan\n\n**Response 200:**\n```json\n{\n    \"data\": {\n        \"id\": 1,\n        \"nama_layanan\": \"Pengeboran Sumur Dalam\",\n        \"harga_layanan\": \"5000000.00\",\n        \"deskripsi\": \"Jasa pengeboran sumur kedalaman 50-100 meter.\",\n        \"gambar\": \"layanan/abc123.jpg\",\n        \"gambar_url\": \"http://localhost:8000/storage/layanan/abc123.jpg\",\n        \"created_at\": \"...\",\n        \"updated_at\": \"...\"\n    }\n}\n```\n\n**Response 404:**\n```json\n{\n    \"message\": \"No query results for model [App\\\\Models\\\\Layanan] 999\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Tambah Layanan (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "nama_layanan",
+									"value": "Pengeboran Sumur Dalam",
+									"description": "Wajib. Nama layanan, maks 255 karakter.",
+									"type": "text"
+								},
+								{
+									"key": "harga_layanan",
+									"value": "5000000",
+									"description": "Wajib. Harga layanan (numerik, min 0).",
+									"type": "text"
+								},
+								{
+									"key": "deskripsi",
+									"value": "Jasa pengeboran sumur kedalaman 50-100 meter dengan peralatan modern.",
+									"description": "Wajib. Deskripsi layanan.",
+									"type": "text"
+								},
+								{
+									"key": "gambar",
+									"description": "Opsional. File gambar (jpg, jpeg, png, webp). Maks 2MB.",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/layanan",
+							"host": ["{{base_url}}"],
+							"path": ["api", "layanan"]
+						},
+						"description": "Menambahkan layanan baru.\n\n**Auth:** Bearer Token (wajib, role: admin)\n**Content-Type:** multipart/form-data\n\n**Validasi:**\n- `nama_layanan`: wajib, string, maks 255 karakter\n- `harga_layanan`: wajib, numerik, min 0\n- `deskripsi`: wajib, string\n- `gambar`: opsional, file gambar (jpg/jpeg/png/webp), maks 2MB\n\n**Response 201:**\n```json\n{\n    \"message\": \"Layanan berhasil ditambahkan.\",\n    \"data\": { ... }\n}\n```\n\n**Response 403 (Bukan Admin):**\n```json\n{\n    \"message\": \"Akses ditolak.\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Layanan (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nama_layanan\": \"Pengeboran Sumur Dalam (Updated)\",\n    \"harga_layanan\": 6000000,\n    \"deskripsi\": \"Jasa pengeboran sumur kedalaman 50-150 meter dengan peralatan modern dan garansi.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/layanan/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "layanan", "1"]
+						},
+						"description": "Mengupdate data layanan berdasarkan ID.\n\n**Auth:** Bearer Token (wajib, role: admin)\n\n**Path Parameter:**\n- `{layanan}` — ID layanan\n\n**Validasi:**\n- `nama_layanan`: wajib, string, maks 255 karakter\n- `harga_layanan`: wajib, numerik, min 0\n- `deskripsi`: wajib, string\n- `gambar`: opsional, file gambar (jpg/jpeg/png/webp), maks 2MB\n\n> **Catatan:** Untuk upload gambar saat update, gunakan POST method dengan `_method=PUT` dan body form-data, karena PUT tidak mendukung file upload secara native di HTTP.\n\n**Response 200:**\n```json\n{\n    \"message\": \"Layanan berhasil diperbarui.\",\n    \"data\": { ... }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Layanan (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/layanan/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "layanan", "1"]
+						},
+						"description": "Menghapus layanan berdasarkan ID. File gambar terkait juga akan dihapus dari storage.\n\n**Auth:** Bearer Token (wajib, role: admin)\n\n**Path Parameter:**\n- `{layanan}` — ID layanan\n\n**Response 200:**\n```json\n{\n    \"message\": \"Layanan berhasil dihapus.\"\n}\n```"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Pemesanan (Pelanggan)",
+			"description": "Endpoint untuk pelanggan membuat dan melihat pemesanan mereka.\n\nSemua endpoint memerlukan autentikasi dengan role `pelanggan`.",
+			"item": [
+				{
+					"name": "Buat Pemesanan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "layanan_id",
+									"value": "1",
+									"description": "Wajib. ID layanan yang dipesan (harus ada di tabel layanan).",
+									"type": "text"
+								},
+								{
+									"key": "tanggal_pemesanan",
+									"value": "2026-07-15",
+									"description": "Wajib. Tanggal pemesanan (format: YYYY-MM-DD, harus hari ini atau setelahnya).",
+									"type": "text"
+								},
+								{
+									"key": "catatan",
+									"value": "Lokasi di belakang rumah, akses jalan cukup lebar.",
+									"description": "Opsional. Catatan tambahan.",
+									"type": "text"
+								},
+								{
+									"key": "bukti_transfer",
+									"description": "Opsional. File bukti transfer (jpg/jpeg/png/webp/pdf). Maks 2MB.",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/pemesanan",
+							"host": ["{{base_url}}"],
+							"path": ["api", "pemesanan"]
+						},
+						"description": "Membuat pemesanan baru.\n\n**Auth:** Bearer Token (wajib, role: pelanggan)\n**Content-Type:** multipart/form-data\n\n**Validasi:**\n- `layanan_id`: wajib, harus ada di tabel layanan\n- `tanggal_pemesanan`: wajib, format date, harus hari ini atau setelahnya\n- `catatan`: opsional, string\n- `bukti_transfer`: opsional, file (jpg/jpeg/png/webp/pdf), maks 2MB\n\n**Computed Fields (otomatis):**\n- `total_harga`: sama dengan harga_layanan\n- `dp_pembayaran`: 10% dari total_harga\n- `bukti_transfer_url`: URL lengkap file bukti transfer\n\n**Response 201:**\n```json\n{\n    \"message\": \"Pemesanan berhasil dibuat.\",\n    \"data\": {\n        \"id\": 1,\n        \"user_id\": 1,\n        \"layanan_id\": 1,\n        \"tanggal_pemesanan\": \"2026-07-15\",\n        \"catatan\": \"Lokasi di belakang rumah...\",\n        \"bukti_transfer\": \"bukti-transfer/abc.jpg\",\n        \"status\": \"pending\",\n        \"total_harga\": 5000000,\n        \"dp_pembayaran\": 500000,\n        \"bukti_transfer_url\": \"http://localhost:8000/storage/bukti-transfer/abc.jpg\",\n        \"layanan\": { ... },\n        \"created_at\": \"...\",\n        \"updated_at\": \"...\"\n    }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Pemesanan Saya",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/pemesanan-saya",
+							"host": ["{{base_url}}"],
+							"path": ["api", "pemesanan-saya"]
+						},
+						"description": "Menampilkan semua pemesanan milik pelanggan yang sedang login.\n\n**Auth:** Bearer Token (wajib, role: pelanggan)\n\n**Response 200:**\n```json\n{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"user_id\": 1,\n            \"layanan_id\": 1,\n            \"tanggal_pemesanan\": \"2026-07-15\",\n            \"catatan\": \"...\",\n            \"bukti_transfer\": \"bukti-transfer/abc.jpg\",\n            \"status\": \"pending\",\n            \"total_harga\": 5000000,\n            \"dp_pembayaran\": 500000,\n            \"bukti_transfer_url\": \"http://...\",\n            \"layanan\": {\n                \"id\": 1,\n                \"nama_layanan\": \"Pengeboran Sumur Dalam\",\n                \"harga_layanan\": \"5000000.00\",\n                ...\n            },\n            \"created_at\": \"...\",\n            \"updated_at\": \"...\"\n        }\n    ]\n}\n```"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"description": "Endpoint khusus admin untuk dashboard dan manajemen pemesanan.\n\nSemua endpoint memerlukan autentikasi dengan role `admin`.",
+			"item": [
+				{
+					"name": "Dashboard",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/dashboard",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "dashboard"]
+						},
+						"description": "Menampilkan ringkasan statistik dashboard admin.\n\n**Auth:** Bearer Token (wajib, role: admin)\n\n**Response 200:**\n```json\n{\n    \"data\": {\n        \"jumlah_layanan\": 10,\n        \"jumlah_pelanggan\": 25,\n        \"jumlah_pemesanan\": 50,\n        \"pending\": 12,\n        \"diproses\": 8,\n        \"selesai\": 25,\n        \"dibatalkan\": 5\n    }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "List Semua Pemesanan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/pemesanan",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "pemesanan"]
+						},
+						"description": "Menampilkan seluruh pemesanan dari semua pelanggan, termasuk data user dan layanan.\n\n**Auth:** Bearer Token (wajib, role: admin)\n\n**Response 200:**\n```json\n{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"user_id\": 1,\n            \"layanan_id\": 1,\n            \"tanggal_pemesanan\": \"2026-07-15\",\n            \"catatan\": \"...\",\n            \"bukti_transfer\": \"bukti-transfer/abc.jpg\",\n            \"status\": \"pending\",\n            \"total_harga\": 5000000,\n            \"dp_pembayaran\": 500000,\n            \"bukti_transfer_url\": \"http://...\",\n            \"user\": {\n                \"id\": 1,\n                \"name\": \"John Doe\",\n                \"username\": \"johndoe\",\n                ...\n            },\n            \"layanan\": {\n                \"id\": 1,\n                \"nama_layanan\": \"Pengeboran Sumur Dalam\",\n                ...\n            },\n            \"created_at\": \"...\",\n            \"updated_at\": \"...\"\n        }\n    ]\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Status Pemesanan",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"diproses\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/pemesanan/1/status",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "pemesanan", "1", "status"]
+						},
+						"description": "Mengubah status pemesanan.\n\n**Auth:** Bearer Token (wajib, role: admin)\n\n**Path Parameter:**\n- `{pemesanan}` — ID pemesanan\n\n**Validasi:**\n- `status`: wajib, salah satu dari: `pending`, `diproses`, `selesai`, `dibatalkan`\n\n**Response 200:**\n```json\n{\n    \"message\": \"Status pemesanan berhasil diperbarui.\",\n    \"data\": {\n        \"id\": 1,\n        \"status\": \"diproses\",\n        \"user\": { ... },\n        \"layanan\": { ... },\n        ...\n    }\n}\n```"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
